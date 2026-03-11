@@ -1,38 +1,43 @@
 repos:
-  # 1. Проверка сообщения коммита
+  # --- 1. ПРОВЕРКА СООБЩЕНИЙ (Conventional Commits) ---
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v3.6.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
 
-  # 2. Безопасность (поиск забытых паролей и ключей)
+  # --- 2. БЕЗОПАСНОСТЬ (Секреты и Уязвимости) ---
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.18.2
     hooks:
       - id: gitleaks
 
-  # 3. Базовые проверки файлов
+  # --- 3. ОБЩИЕ ПРОВЕРКИ (Hygiene) ---
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: trailing-whitespace      # Убирает лишние пробелы в конце строк
-      - id: end-of-file-fixer        # Добавляет пустую строку в конец файла
-      - id: check-yaml               # Проверяет синтаксис YAML
-      - id: check-json               # Проверяет синтаксис JSON
-      - id: check-added-large-files  # Не дает случайно закоммитить бинарник > 500Кб
-      - id: check-merge-conflict     # Ищет забытые маркеры конфликтов git
+      - id: trailing-whitespace      # Удаляет лишние пробелы
+      - id: end-of-file-fixer        # Добавляет пустую строку в конец
+      - id: check-yaml               # Валидация YAML синтаксиса
+      - id: check-json               # Валидация JSON синтаксиса
+      - id: check-added-large-files  # Запрет тяжелых файлов (>500kb)
+      - id: check-merge-conflict     # Ищет маркеры незавершенного мерджа
 
-  # 4. Terraform & Terragrunt
+  # --- 4. TERRAFORM & IaC (Best Practices) ---
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.97.3
     hooks:
-      - id: terraform_fmt            # Форматирование кода
-      - id: terraform_validate       # Проверка логики
-      - id: terraform_tflint         # Глубокий линтинг (нужен установленный tflint)
+      - id: terraform_fmt            # Автоматическое форматирование
+      - id: terraform_validate       # Проверка синтаксиса и логики
+      - id: terraform_tflint         # Глубокий анализ (нужен установленный tflint)
+      - id: terraform_docs           # Авто-генерация README.md из переменных
 
-  # 5. Bash/Shell (для скриптов автоматизации)
+  # --- 5. DOCKER & SHELL ---
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint                 # Линтер для Dockerfile
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.10.0.1
     hooks:
-      - id: shellcheck
+      - id: shellcheck               # Проверка Bash-скриптов
