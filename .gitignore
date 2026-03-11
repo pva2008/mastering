@@ -1,19 +1,22 @@
-# Виртуальное окружение Python
+# Python venv
 .venv/
-venv/
-ENV/
-bin/
-lib/
+__pycache__/
+*.py[cod]
 
-# Файлы Terraform (если работаешь с ними)
+# Terraform / Terragrunt
 .terraform/
+.terragrunt-cache/
 *.tfstate
 *.tfstate.backup
+*.tfvars
+*.tfvars.json
 .terraform.lock.hcl
 
-# Системные файлы macOS
-.DS_Store
+# Секреты и логи
+.env
+*.pem
+*.key
+*.log
 
-# Файлы настроек IDE
-.vscode/
-.idea/
+# Системные файлы Mac
+.DS_Store

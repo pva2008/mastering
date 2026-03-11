@@ -1,23 +1,38 @@
 repos:
-  # Проверка сообщений коммитов (Conventional Commits)
+  # 1. Проверка сообщения коммита
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v3.6.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
 
-  # Базовые проверки текста и конфигов
+  # 2. Безопасность (поиск забытых паролей и ключей)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.2
+    hooks:
+      - id: gitleaks
+
+  # 3. Базовые проверки файлов
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-added-large-files
+      - id: trailing-whitespace      # Убирает лишние пробелы в конце строк
+      - id: end-of-file-fixer        # Добавляет пустую строку в конец файла
+      - id: check-yaml               # Проверяет синтаксис YAML
+      - id: check-json               # Проверяет синтаксис JSON
+      - id: check-added-large-files  # Не дает случайно закоммитить бинарник > 500Кб
+      - id: check-merge-conflict     # Ищет забытые маркеры конфликтов git
 
-  # Инструменты для Terraform
-#  - repo: https://github.com/antonbabenko/pre-commit-terraform
-#    rev: v1.97.3
-#    hooks:
-#     - id: terraform_fmt
-#     - id: terraform_validate
+  # 4. Terraform & Terragrunt
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.97.3
+    hooks:
+      - id: terraform_fmt            # Форматирование кода
+      - id: terraform_validate       # Проверка логики
+      - id: terraform_tflint         # Глубокий линтинг (нужен установленный tflint)
+
+  # 5. Bash/Shell (для скриптов автоматизации)
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
