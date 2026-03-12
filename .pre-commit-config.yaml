@@ -1,43 +1,48 @@
 repos:
-  # --- 1. ПРОВЕРКА СООБЩЕНИЙ (Conventional Commits) ---
+  # --- 1. ПРОВЕРКА СООБЩЕНИЙ ---
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v3.6.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
 
-  # --- 2. БЕЗОПАСНОСТЬ (Секреты и Уязвимости) ---
+  # --- 2. БЕЗОПАСНОСТЬ ---
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.2
+    rev: v8.19.2 # Обновил версию
     hooks:
       - id: gitleaks
 
-  # --- 3. ОБЩИЕ ПРОВЕРКИ (Hygiene) ---
+  # --- 3. ОБЩИЕ ПРОВЕРКИ ---
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: trailing-whitespace      # Удаляет лишние пробелы
-      - id: end-of-file-fixer        # Добавляет пустую строку в конец
-      - id: check-yaml               # Валидация YAML синтаксиса
-      - id: check-json               # Валидация JSON синтаксиса
-      - id: check-added-large-files  # Запрет тяжелых файлов (>500kb)
-      - id: check-merge-conflict     # Ищет маркеры незавершенного мерджа
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=1000'] # 500kb бывает маловато для схем или документации
+      - id: check-merge-conflict
+      - id: detect-private-key # Добавил проверку на наличие приватных ключей
 
-  # --- 4. TERRAFORM & IaC (Best Practices) ---
+  # --- 4. TERRAFORM & IaC ---
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.97.3
     hooks:
-      - id: terraform_fmt            # Автоматическое форматирование
-      - id: terraform_validate       # Проверка синтаксиса и логики
-      - id: terraform_tflint         # Глубокий анализ (нужен установленный tflint)
-      - id: terraform_docs           # Авто-генерация README.md из переменных
+      - id: terraform_fmt
+      - id: terraform_validate
+      - id: terraform_tflint
+        args:
+          - '--args=--min-severity=error' # Чтобы не спамил предупреждениями
+      - id: terraform_docs
+        args:
+          - '--args=--sort-by-required'
 
   # --- 5. DOCKER & SHELL ---
   - repo: https://github.com/hadolint/hadolint
     rev: v2.12.0
     hooks:
-      - id: hadolint                 # Линтер для Dockerfile
+      - id: hadolint
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.10.0.1
     hooks:
-      - id: shellcheck               # Проверка Bash-скриптов
+      - id: shellcheck

@@ -1,5 +1,9 @@
 # Python venv
 .venv/
+venv/
+ENV/
+bin/
+lib/
 __pycache__/
 *.py[cod]
 
@@ -20,3 +24,7 @@ __pycache__/
 
 # Системные файлы Mac
 .DS_Store
+
+# Файлы настроек IDE
+.vscode/
+.idea/
