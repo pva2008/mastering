@@ -61,6 +61,12 @@ repos:
           - '--args=--exit-code 1'
           - '--args=--ignorefile .trivyignore'
 
+      - id: terraform_checkov
+        args:
+          - '--args=--framework terraform'
+          - '--args=--check CIS_AWS'
+          - '--args=--soft-fail-on MEDIUM'
+
   - repo: https://github.com/hadolint/hadolint
     rev: v2.12.0
     hooks:
