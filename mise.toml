@@ -1,0 +1,13 @@
+[tools]
+terraform = "1.2.0"
+terraform-docs = "latest"
+tflint = "latest"
+trivy = "latest"
+hadolint = "latest"
+shellcheck = "latest"
+python = "3.10"
+checkov = "latest"
+[env]
+# Эта строка говорит mise: "Добавь путь к бинарникам venv в начало моего PATH"
+# Она заменяет собой ручной 'source .venv/bin/activate'
+_.python.venv = ".venv"
