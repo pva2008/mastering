@@ -1,0 +1,4 @@
+# Формат: CHECK_ID, по одному на строку
+# Пример:
+# CKV_AWS_18  # S3 bucket access logging — принято, bucket с временными файлами
+# CKV_AWS_145 # KMS encryption for S3 — митигировано на уровне bucket policy

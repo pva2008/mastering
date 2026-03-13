@@ -66,6 +66,7 @@ repos:
           - '--args=--framework terraform'
           - '--args=--check CIS_AWS'
           - '--args=--soft-fail-on MEDIUM'
+          - '--args=--skip-check .checkovignore'
 
   - repo: https://github.com/hadolint/hadolint
     rev: v2.12.0
