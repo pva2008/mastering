@@ -1,156 +1,75 @@
-# =============================================================================
-# .pre-commit-config.yaml
-# Docs: https://pre-commit.com/
-# =============================================================================
-# Порядок выполнения хуков намеренный:
-#   1. commit-msg  — проверка сообщения до любых проверок кода
-#   2. secrets     — быстро отсекаем утечки секретов
-#   3. hygiene     — базовая гигиена файлов
-#   4. terraform   — форматирование → валидация → документация → линт → безопасность
-#   5. docker/shell — проверка вспомогательных файлов
-# =============================================================================
-
-default_stages: [pre-commit]  # Все хуки без явного stages запускаются только на pre-commit
+default_stages: [pre-commit]
 
 repos:
 
-  # ---------------------------------------------------------------------------
-  # 1. ПРОВЕРКА СООБЩЕНИЙ КОММИТА
-  # Conventional Commits: https://www.conventionalcommits.org/
-  # Формат: <type>(<scope>): <description>
-  # Примеры: feat(vpc): add private subnets | fix: correct sg rule | chore: bump versions
-  # ---------------------------------------------------------------------------
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v3.6.0
     hooks:
       - id: conventional-pre-commit
-        stages: [commit-msg]  # Запускается только при commit, не при других хуках
+        stages: [commit-msg]
 
-  # ---------------------------------------------------------------------------
-  # 2. СКАНИРОВАНИЕ СЕКРЕТОВ
-  # gitleaks ищет токены, ключи, пароли по regexp-паттернам во всём diff'е
-  # Быстрее чем checkov/trivy для этой задачи, специализированный инструмент
-  # ---------------------------------------------------------------------------
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.19.2
+    rev: v8.21.2
     hooks:
       - id: gitleaks
 
-  # ---------------------------------------------------------------------------
-  # 3. ОБЩАЯ ГИГИЕНА ФАЙЛОВ
-  # ---------------------------------------------------------------------------
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: check-yaml             # Валидация синтаксиса YAML файлов
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
       - id: check-added-large-files
-        args: ['--maxkb=1000']     # Блокирует файлы > 1MB (бинарники, датасеты, tfstate)
-      - id: check-merge-conflict   # Ищет маркеры <<<<<<< в файлах
-      - id: end-of-file-fixer      # Добавляет newline в конец файла (POSIX-стандарт)
-      - id: trailing-whitespace    # Убирает пробелы в конце строк
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: ['--fix=lf']
       - id: detect-aws-credentials
-        args: ['--allow-missing-credentials']  # Не падает если ~/.aws/credentials отсутствует (CI-friendly)
-      - id: detect-private-key     # Ищет PEM-блоки приватных ключей
+        args: ['--allow-missing-credentials']
+      - id: detect-private-key
+#      - id: no-commit-to-branch
+#        args: ['--branch=main', '--branch=master', '--branch=production']
 
-  # ---------------------------------------------------------------------------
-  # 4. TERRAFORM & IaC
-  # Порядок внутри секции критичен: fmt → validate → docs → tflint → trivy
-  # ---------------------------------------------------------------------------
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.97.3
     hooks:
-
-      # --- 4.1 Форматирование ---
       - id: terraform_fmt
-        # Приводит код к каноническому стилю HashiCorp
-        # Запускать первым — после этого валидация на чистом коде
 
-      # --- 4.2 Валидация синтаксиса ---
       - id: terraform_validate
-        # Проверяет корректность HCL и типов без обращения к провайдерам
-        # Требует `terraform init` (провайдеры должны быть скачаны)
+        args:
+          - '--hook-config=--retry-once-with-no-color=true'
 
-      # --- 4.3 Документация ---
       - id: terraform_docs
-        # terraform-docs генерирует/обновляет блок документации в README.md
         args:
-          - '--args=--lockfile=false'                      # Не проверяет .terraform.lock.hcl (ускоряет работу)
-          - '--args=--sort-by required'                    # Сначала required переменные, потом optional
-          - --hook-config=--path-to-file=README.md         # Путь к файлу документации
-          - --hook-config=--add-to-existing-file=true      # Обновляет секцию в существующем README
-          - --hook-config=--create-file-if-not-exist=true  # Создаёт README если его нет
+          - '--args=--lockfile=false'
+          - '--args=--sort-by required'
+          - --hook-config=--path-to-file=README.md
+          - --hook-config=--add-to-existing-file=true
+          - --hook-config=--create-file-if-not-exist=true
 
-      # --- 4.4 Линтер ---
       - id: terraform_tflint
-        # Статический анализ: deprecated синтаксис, именование, структура модуля
-        # Правила управляются через .tflint.hcl в корне репозитория (см. ниже)
         args:
-          - '--args=--minimum-failure-severity=error'  # Warnings видны, но не блокируют коммит
-          - '--args=--config=.tflint.hcl'              # Явно указываем конфиг (не полагаемся на autodiscovery)
+          - '--args=--minimum-failure-severity=error'
+          - '--args=--config=__GIT_WORKING_DIR__/.tflint.hcl'
 
-      # --- 4.5 Безопасность ---
       - id: terraform_trivy
-        # Trivy — единый сканер: мисконфигурации IaC + уязвимости зависимостей
-        # Заменяет tfsec (deprecated) и частично checkov
-        # Поддерживает: AWS, GCP, Azure, Kubernetes, Docker
         args:
-          - '--args=--severity HIGH,CRITICAL'  # Блокируем только HIGH/CRITICAL, MEDIUM — в отчёт
-          - '--args=--exit-code 1'             # Явно возвращаем exit code 1 при находках
+          - '--args=--severity HIGH,CRITICAL'
+          - '--args=--exit-code 1'
+          - '--args=--ignorefile .trivyignore'
 
-  # ---------------------------------------------------------------------------
-  # 5. DOCKER & SHELL
-  # ---------------------------------------------------------------------------
   - repo: https://github.com/hadolint/hadolint
     rev: v2.12.0
     hooks:
       - id: hadolint
-        # Линтер Dockerfile: best practices, безопасность, оптимизация слоёв
-        # Конфигурация через .hadolint.yaml (игнор правил, доверенные registry)
+        args: ['--config=.hadolint.yaml']
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.10.0.1
     hooks:
       - id: shellcheck
-        # Статический анализ bash/sh скриптов
-        # Ловит: unquoted variables, pipefail, неправильные условия и др.
-        args: ['--severity=warning']  # Блокируем warning и выше (по умолчанию — error)
-
-# =============================================================================
-# ЧТО УБРАНО И ПОЧЕМУ:
-#
-#   terraform_tfsec    — официально deprecated, функциональность покрыта trivy
-#   terraform_checkov  — дублирует trivy по IaC-проверкам; если нужен compliance
-#                        (CIS, SOC2, PCI) — верните его обратно
-#   terraform_tflint с 13x --only флагами — заменено на .tflint.hcl (см. ниже)
-#   terraform_docs (второй вызов) — объединён в один с параметрами
-#
-# РЕКОМЕНДУЕТСЯ ДОБАВИТЬ В РЕПОЗИТОРИЙ:
-#
-#   .tflint.hcl        — конфиг правил tflint (пример ниже в комментарии)
-#   .hadolint.yaml     — игнор правил hadolint
-#   .trivyignore       — игнор конкретных CVE/misconfig ID
-# =============================================================================
-
-# =============================================================================
-# ПРИМЕР .tflint.hcl:
-#
-# plugin "terraform" {
-#   enabled = true
-#   version = "0.14.1"
-#   source  = "github.com/terraform-linters/tflint-ruleset-terraform"
-# }
-#
-# rule "terraform_deprecated_interpolation"  { enabled = true }
-# rule "terraform_deprecated_index"          { enabled = true }
-# rule "terraform_unused_declarations"       { enabled = true }
-# rule "terraform_comment_syntax"            { enabled = true }
-# rule "terraform_documented_outputs"        { enabled = true }
-# rule "terraform_documented_variables"      { enabled = true }
-# rule "terraform_typed_variables"           { enabled = true }
-# rule "terraform_module_pinned_source"      { enabled = true }
-# rule "terraform_naming_convention"         { enabled = true }
-# rule "terraform_required_version"          { enabled = true }
-# rule "terraform_required_providers"        { enabled = true }
-# rule "terraform_standard_module_structure" { enabled = true }
-# rule "terraform_workspace_remote"          { enabled = true }
-# =============================================================================
+        args: ['--severity=warning']
+        types: [shell]
