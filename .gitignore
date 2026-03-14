@@ -1,30 +1,65 @@
-# Python venv
-.venv/
-venv/
-ENV/
-bin/
-lib/
-__pycache__/
-*.py[cod]
+# Generate at https://www.toptal.com/developers/gitignore
+# Templates: ssh,java,node,linux,macos,python,ansible,windows,terraform,terragrunt
 
-# Terraform / Terragrunt
+### --- CRITICAL INFRASTRUCTURE (DevOps Focus) --- ###
+
+# Terraform / OpenTofu
 .terraform/
-.terragrunt-cache/
 *.tfstate
-*.tfstate.backup
+*.tfstate.*
+crash.log
 *.tfvars
 *.tfvars.json
-.terraform.lock.hcl
+!*.tfvars.example        # allow example var files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# .terraform.lock.hcl — intentionally NOT ignored (commit it)
 
-# Секреты и логи
-.env
+# Terragrunt
+.terragrunt-cache/
+terragrunt-debug.tfvars.json
+
+# Kubernetes / Helm
+.kube/
+**/charts/*.tgz
+**/charts/
+
+# Ansible
+*.retry
+.vault_pass
+inventory/host_vars/*/vault.yml
+
+### --- LANGUAGES & TOOLS --- ###
+
+# Java / Maven / Gradle
+target/
+*.class
+*.jar
+*.war
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Node.js
+node_modules/
+dist/
+
+### --- SECRETS & SECURITY --- ###
+.env*
 *.pem
 *.key
-*.log
+**/.ssh/*
+!**/.ssh/known_hosts
+*.dec
+results.sarif
+.sops.yaml
 
-# Системные файлы Mac
+### --- SYSTEM --- ###
 .DS_Store
-
-# Файлы настроек IDE
-.vscode/
-.idea/
+Thumbs.db
